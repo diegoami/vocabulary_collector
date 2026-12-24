@@ -96,11 +96,12 @@ Uploads to PyPI are the owner's.
   1. Architecture, boundaries and milestones: the founding request, recorded
      in `docs/`.
   2. No PyPI upload and no public release yet.
-- **awaiting the owner:** the defaults in use until then are
-  1. merge: the owner merges (youtube3 uses `merge: auto`);
-  2. license: BSD-3-Clause, as in youtube3;
-  3. an archive export is only staged; whether a command should ever apply one
-     is undecided.
+  3. The owner merges pull requests; agents do not (unlike youtube3's
+     `merge: auto`).
+  4. An archive export is only staged and previewed. The owner copies it to the
+     archive; no command does.
+- **awaiting the owner:** the license; BSD-3-Clause, as in youtube3, is in use
+  until then.
 - **open work:** `docs/roadmap.md` and GitHub issues.
 
 <!-- SLOT:END -->

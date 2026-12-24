@@ -7,7 +7,7 @@
 | 2 Offline YouTube inventory | done |
 | 3 Live YouTube collection | implemented; needs a check on the owner's account |
 | 4 Subtitle management | implemented; discovery checked on two public videos, no real download yet |
-| 5 Curated archive export | staging and preview done; applying is undecided |
+| 5 Curated archive export | done: staging and preview; the owner copies the files |
 
 Next: the live checks, then calibrating the classification on the real
 inventory, then the [migration](migration.md).

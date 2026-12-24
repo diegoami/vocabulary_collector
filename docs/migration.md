@@ -52,5 +52,5 @@ All on synthetic data, except the last.
 2. Subtitle parsing with timestamps.
 3. Candidate extraction on top of it.
 4. Insertion as a staged proposal.
-5. The owner decides on applying proposals from the collector.
+5. The owner copies proposals to the archive and checks them there.
 6. Only then remove the scripts from the archive, as the owner's own change.
