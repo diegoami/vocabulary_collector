@@ -1,0 +1,32 @@
+# Secrets and personal data: never commit
+client_secrets*.json
+token.json
+.env*
+!.env.example
+config.toml
+
+# Private working data, in case a folder is ever pointed here
+/youtube/
+/exports/
+/private/
+liked*.json
+likes-*.json
+inventory-*.*
+channels-*.csv
+*.vtt
+*.srt
+
+# Generated
+build/
+dist/
+.eggs/
+*.egg-info/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+
+# Editors
+.idea/

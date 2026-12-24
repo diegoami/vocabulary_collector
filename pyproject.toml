@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vocabulary-collector"
+version = "0.1.0"
+description = "Collect and inventory vocabulary resources for language learning"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Diego Amicabile" }]
+keywords = ["vocabulary", "language-learning", "youtube", "subtitles"]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Topic :: Education",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+youtube = ["youtube3>=2.11.0"]
+download = ["youtube3[download]>=2.11.0"]
+dev = ["pytest", "ruff", "build", "twine"]
+
+[project.urls]
+Homepage = "https://github.com/diegoami/vocabulary_collector"
+
+[project.scripts]
+vocabulary-collector = "vocabulary_collector.cli.main:main"
+
+[tool.setuptools]
+packages = { find = { include = ["vocabulary_collector*"] } }
+
+[tool.setuptools.package-data]
+vocabulary_collector = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+xfail_strict = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 125
+include = ["vocabulary_collector/**/*.py", "tests/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B"]

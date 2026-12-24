@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.11", "3.14"]
+        include:
+          - os: windows-latest
+            python-version: "3.14"
+          - os: macos-latest
+            python-version: "3.14"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: python -m pip install -e ".[dev,download]"
+      - name: G1 compile
+        run: python -m compileall -q vocabulary_collector tests
+      - name: G2 lint
+        run: ruff check
+      - name: G3 unit tests
+        run: pytest -q
+      - name: G4 package
+        if: runner.os == 'Linux'
+        run: |
+          python -m build --outdir "$RUNNER_TEMP/dist"
+          twine check --strict "$RUNNER_TEMP"/dist/*
+          python -m venv "$RUNNER_TEMP/wheel-venv"
+          "$RUNNER_TEMP/wheel-venv/bin/pip" install -q "$RUNNER_TEMP"/dist/*.whl
+          cd "$RUNNER_TEMP"
+          # The base wheel works offline without youtube3 or any other dependency.
+          wheel-venv/bin/python -c "import importlib.util; assert importlib.util.find_spec('youtube3') is None"
+          echo '{"exported_at": "2026-01-01T00:00:00Z", "count": 1, "videos": [{"video_id": "ukVideo0001", "title": "Їжа", "available": true}]}' > liked.json
+          export VOCABULARY_DATA_DIR="$RUNNER_TEMP/data" VOCABULARY_LANGUAGE=uk
+          wheel-venv/bin/vocabulary-collector youtube inventory --from liked.json
+          wheel-venv/bin/vocabulary-collector youtube report
+          wheel-venv/bin/vocabulary-collector doctor
