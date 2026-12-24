@@ -256,7 +256,7 @@ def discover(video_ids: Sequence[str], state: SubtitleState, state_path: str | P
     def step(video_id, record):
         try:
             tracks = list_tracks(video_id)
-        except MissingDependencyError:
+        except (BlockedError, MissingDependencyError):
             raise
         except Exception as error:  # yt-dlp raises many types; describe_failure keeps only a safe summary
             status, reason = describe_failure(error)
