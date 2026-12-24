@@ -115,6 +115,8 @@ Discovery also finds variants such as `uk-UA`.
 Runs pause five seconds between videos and stop at a rate limit or bot
 challenge, which counts against no video. State is saved after each video, so
 an interrupted run resumes. Browser cookies are not supported here.
+From a data-center address, such as a cloud session, expect a bot challenge
+after very few videos.
 
 ## Proposed for youtube3
 

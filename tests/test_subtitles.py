@@ -65,7 +65,7 @@ def test_the_best_track_is_human_then_automatic_and_never_translated():
 
 def test_discovery_records_tracks_and_outcomes(run, fake_ytdlp, tmp_path):
     error = fake_ytdlp.utils.DownloadError
-    fake_ytdlp.answers.update({UK: INFO, EN: {}, RU: error("Private video. Sign in if you've been granted access")})
+    fake_ytdlp.answers.update({UK: INFO, EN: {"duration": 60}, RU: error("Private video. Sign in if you've been granted access")})
     result, state = run(subtitles.discover, [UK, EN, RU])
     assert result.processed == {UK: "available", EN: "unavailable", RU: "authentication_required"}
     assert state.get(UK, "uk").origin == "manual" and state.get(EN, "uk").tracks == []
@@ -89,6 +89,20 @@ def test_a_block_stops_the_run_and_blames_no_video(run, fake_ytdlp, message):
     result, state = run(subtitles.discover, [UK, RU, EN])
     assert result.blocked and result.remaining == [RU, EN]
     assert (state.get(RU, "uk").status, state.get(RU, "uk").attempts) == ("not_checked", 0)
+
+
+@pytest.mark.parametrize("info", [{}, {"duration": 60}])
+def test_a_block_that_is_only_a_warning_is_no_answer(run, fake_ytdlp, info):
+    # What yt-dlp does with ignore_no_formats_error; it was once recorded as "unavailable".
+    fake_ytdlp.answers[UK] = ("Sign in to confirm you’re not a bot", info)
+    result, state = run(subtitles.discover, [UK])
+    assert result.blocked and state.get(UK, "uk").status == "not_checked"
+
+
+def test_an_unread_video_is_a_failure_and_a_warning_beside_tracks_is_not(run, fake_ytdlp):
+    fake_ytdlp.answers.update({EN: {}, UK: ("HTTP Error 429", INFO), RU: ("Private video", {})})
+    result, _ = run(subtitles.discover, [EN, UK, RU])
+    assert result.processed == {EN: "failed", UK: "available", RU: "video_unavailable"}
 
 
 def test_retrieval_records_the_file(run, tmp_path):

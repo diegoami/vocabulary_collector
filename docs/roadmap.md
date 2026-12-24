@@ -6,7 +6,7 @@
 | 1 Project foundation | done |
 | 2 Offline YouTube inventory | done |
 | 3 Live YouTube collection | implemented; needs a check on the owner's account |
-| 4 Subtitle management | implemented; needs a check against YouTube |
+| 4 Subtitle management | implemented; discovery checked on two public videos, no real download yet |
 | 5 Curated archive export | staging and preview done; applying is undecided |
 
 Next: the live checks, then calibrating the classification on the real

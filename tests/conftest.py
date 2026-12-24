@@ -95,7 +95,7 @@ def archive(tmp_path):
 
 @pytest.fixture
 def fake_ytdlp(monkeypatch):
-    """Replace yt-dlp with canned answers: {video id: info dict or exception}."""
+    """Replace yt-dlp with canned answers: {video id: info dict, (warning, info dict) or exception}."""
     answers, options = {}, []
 
     class YoutubeDL:
@@ -111,6 +111,9 @@ def fake_ytdlp(monkeypatch):
         def extract_info(self, url, download):
             assert download is False
             answer = answers[url.split("v=")[-1]]
+            if isinstance(answer, tuple):  # (warning, info)
+                options[-1]["logger"].warning(answer[0])
+                answer = answer[1]
             if isinstance(answer, Exception):
                 raise answer
             return answer

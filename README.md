@@ -15,8 +15,9 @@ list already drawn on?
 - Only reads your YouTube account, and only reads your vocabulary archive.
 - Keeps your data in a private folder outside any repository.
 
-Status: 0.1.0, not on PyPI. The live commands are tested against canned
-responses only, not yet against a real account.
+Status: 0.1.0, not on PyPI. Subtitle discovery was tried on two public
+videos; collecting likes and downloading subtitles are tested against canned
+responses only.
 
 ## Install
 

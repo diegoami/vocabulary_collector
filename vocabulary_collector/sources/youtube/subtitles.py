@@ -88,13 +88,23 @@ class BlockedError(Exception):
     """YouTube is refusing requests: the whole run must stop."""
 
 
-class _Quiet:
-    """Drop yt-dlp's own output: its messages can hold signed URLs."""
+class UnreadableError(Exception):
+    """yt-dlp returned a video without its player data, so nothing is known about its tracks."""
+
+
+class _Messages:
+    """Keep yt-dlp's warnings to look at, and print nothing: they can hold signed URLs."""
+
+    def __init__(self):
+        self.found = []
 
     def debug(self, message):
         pass
 
-    info = warning = error = debug
+    def warning(self, message):
+        self.found.append(message)
+
+    info, error = debug, warning
 
 
 def javascript_runtimes() -> dict[str, dict[str, str]]:
@@ -117,14 +127,24 @@ def list_tracks(video_id: str, *, access: Any = None) -> list[dict[str, Any]]:
             raise
         raise MissingDependencyError(
             'subtitles need the downloader: pip install "vocabulary-collector[download]"') from None
-    options = {"skip_download": True, "noplaylist": True, "quiet": True, "cachedir": False, "logger": _Quiet(),
+    messages = _Messages()
+    options = {"skip_download": True, "noplaylist": True, "quiet": True, "cachedir": False, "logger": messages,
                "ignore_no_formats_error": True, "extractor_args": {"youtube": {"skip": ["translated_subs"]}},
                "js_runtimes": javascript_runtimes()}
     if access is not None:
         options.update(access.backend_options())
     with yt_dlp.YoutubeDL(options) as downloader:
         info = downloader.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False)
-    return tracks_from_info(info or {})
+    tracks = tracks_from_info(info or {})
+    if not tracks:
+        # A bot challenge or a sign-in wall is only a warning when no format is
+        # asked for. "No track" is an answer only if the video was really read.
+        for message in messages.found:
+            if describe_failure(Exception(message))[0] != FAILED:
+                raise UnreadableError(message)
+        if not (info or {}).get("duration"):
+            raise UnreadableError("no player data")
+    return tracks
 
 
 def tracks_from_info(info: Mapping[str, Any]) -> list[dict[str, Any]]:
