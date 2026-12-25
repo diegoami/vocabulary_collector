@@ -10,7 +10,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from ...config import primary_language
-from ...languages import detect_languages
+from ...languages import detect_languages, is_english
 from ...models import Video
 
 TARGET, PREDOMINANT, MIXED, OTHER, UNKNOWN = "target", "predominantly_target", "mixed", "other", "unknown"
@@ -19,6 +19,7 @@ CLASSIFICATIONS = (TARGET, PREDOMINANT, MIXED, OTHER, UNKNOWN)
 LEARNABLE = (TARGET, PREDOMINANT, MIXED)
 # Below this a person should look at the video.
 REVIEW_BELOW = 0.6
+WRITTEN = ("title", "description", "metadata_language")
 # The share of the target language above which a mix is predominantly in it.
 PREDOMINANT_SHARE = 0.7
 # Declared values that name no language: no linguistic content, undetermined.
@@ -59,6 +60,9 @@ def _evidence(video, tracks, transcript):
     declared("metadata_language", video.language)
     add("title", detect_languages(video.title))
     add("description", detect_languages(video.description))
+    # Videos in any language get English titles, so one counts only without other written evidence.
+    if is_english(video.title) and not any(item["signal"] in WRITTEN for item in found):
+        add("english_title", {"en": 1.0})
     manual = {primary_language(track["language"]) for track in tracks or () if track["origin"] == "manual"}
     if len(manual) == 1:
         add("only_manual_captions", dict.fromkeys(manual, 1.0))
@@ -75,11 +79,13 @@ def classify(video: Video, target: str, *, tracks: list[dict[str, Any]] | None =
         return Classification(override, 1.0, languages, False, evidence, manual=True)
     by_signal = {item["signal"]: item["languages"] for item in evidence}
     spoken = [by_signal[name] for name in ("automatic_captions", "audio_language", "transcript") if name in by_signal]
-    written = [by_signal[name] for name in ("title", "description", "metadata_language") if name in by_signal]
+    written = [by_signal[name] for name in WRITTEN if name in by_signal]
     if spoken:
         kind, confidence = _from_spoken(spoken, written, target)
     elif written:
         kind, confidence = _from_written(by_signal, target)
+    elif "english_title" in by_signal:
+        kind, confidence = (TARGET if target == "en" else OTHER), 0.6
     elif "only_manual_captions" in by_signal:
         kind, confidence = (TARGET, 0.5) if target in by_signal["only_manual_captions"] else (UNKNOWN, 0.2)
     else:

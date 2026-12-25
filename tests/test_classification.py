@@ -24,7 +24,15 @@ def track(language, origin="automatic"):
     ({"title": UK_TEXT}, None, "target"),
     ({"title": RU_TEXT}, None, "other"),
     ({"title": f"{UK_TEXT} / {RU_TEXT} эхо, объём, крыша, мыши"}, None, "mixed"),
-    ({"title": "A walk in the park"}, None, "unknown"),
+    ({"title": "A walk in the park"}, None, "other"),
+    ({"title": "Park Walk 2026"}, None, "unknown"),
+    ({"title": "A walk in the park", "audio_language": "uk"}, None, "target"),
+    ({"title": "A walk in the park", "description": UK_TEXT}, None, "target"),
+    ({"title": "A walk in the park", "language": "uk"}, None, "target"),
+    ({"title": "Чому трава зелена"}, None, "target"),
+    ({"title": "Чому трава зелена | What is this"}, None, "target"),
+    ({"title": "Дорога между домами"}, None, "other"),
+    ({"title": "Парк московских поэтов"}, None, "other"),
     ({}, None, "unknown"),
 ])
 def test_classification(fields, tracks, expected):
@@ -59,6 +67,7 @@ def test_a_transcript_tells_predominant_from_mixed():
 
 
 def test_other_target_languages():
+    assert classify(Video(EN, title="A walk in the park"), "en").classification == "target"
     assert classify(Video(EN, audio_language="de-AT"), "de").classification == "target"
     assert classify(Video(UK, title=UK_TEXT), "ru").classification == "other"
 

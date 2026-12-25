@@ -81,13 +81,16 @@ counts when there is nothing else.
 | class | meaning |
 |---|---|
 | `target` | only the target language |
-| `predominantly_target` | at least 70% of the distinctive letters |
+| `predominantly_target` | at least 70% of the distinctive letters and words |
 | `mixed` | less than that, or sources that contradict each other |
 | `other` | another language |
 | `unknown` | no evidence |
 
-Letters tell Ukrainian (ї є ґ і) from Russian (ы э ъ ё). A short title without
-any of them proves nothing, so many videos stay `unknown` until a live
+Letters tell Ukrainian (ї є ґ і) from Russian (ы э ъ ё), as do some common
+words (чому, що; что, между). An English title counts as `other` only when
+nothing else was written or declared, because videos in any language get one;
+a declared audio language corrects it. A title without any of these proves
+nothing, so some videos stay `unknown` until a live
 collection or discovery adds evidence. The confidence values are a ranking, not
 a probability. `classify --review` lists the uncertain videos, `override`
 settles them. The 70% and the other thresholds are not calibrated on real data.
