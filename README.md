@@ -8,8 +8,8 @@ It answers questions such as: which of my liked videos are in the language I am
 learning, which have subtitles made by a person, and which has my vocabulary
 list already drawn on?
 
-- Works for any target language; the letter-based detection of titles and
-  transcripts currently knows Ukrainian and Russian.
+- Works for any target language; the detection of titles and transcripts
+  currently knows Ukrainian, Russian and English.
 - Works offline from a youtube3 likes export, with no credentials and no
   dependencies.
 - Only reads your YouTube account, and only reads your vocabulary archive.
